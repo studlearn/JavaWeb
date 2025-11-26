@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+namespace:名称空间,必须与Mapper接口的名完全一样
+id:要与mapper中的方法名完全一致
+-->
+<mapper namespace="org.example.mapper.ScMapper">
+    <select id="selectScALL" resultType="org.example.table.Sc">
+        select * from sc;
+    </select>
+    <delete id="deleteSc">
+        delete from sc where sno=#{sno} and cno=#{cno};
+    </delete>
+    <insert id="insertSc">
+        insert into sc(sno,cno,grade,semester,teachingclass)
+        values(#{sno},#{cno},#{grade},#{semester},#{teachingclass});
+    </insert>
+    <update id="updateSc">
+        update sc
+        set semester=#{semester}
+        where sno=#{sno} and cno=#{cno};
+    </update>
+</mapper>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>选课情况界面</title>
+    <style>
+        .container {
+            width: 80%;
+            margin: 20px auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #eee;
+            min-height: 100px;
+            background-color: #f9f9f9;
+        }
+        .input-group {
+            margin: 15px 0;
+            padding: 10px;
+            border-bottom: 1px dashed #eee;
+        }
+        .input-group:last-child {
+            border-bottom: none;
+        }
+        button {
+            margin: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        input {
+            padding: 6px;
+            margin: 0 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+        .section-title {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>教务系统 - 选课情况专用查询</h1>
+
+
+    <div class="input-group">
+        <div class="section-title">基础查询</div>
+        <button onclick="queryAllSc()">查询所有选课情况</button>
+    </div>
+
+    <div class="input-group">
+        <div class="section-title">删除操作</div>
+        <input type="text" id="deleteSno" placeholder="学号">
+        <input type="text" id="deleteCno" placeholder="课程号">
+        <button onclick="deleteScBySno()">按课程号查课程</button>
+    </div>
+
+    <div class="input-group">
+        <div class="section-title">添加操作</div>
+        <input type="text" id="upsno" placeholder="学号">
+        <input type="text" id="upcno" placeholder="课程号">
+        <input type="text" id="upgrade" placeholder="成绩">
+        <input type="text" id="upsemester" placeholder="学期">
+        <input type="text" id="upteachingclass" placeholder="教学班">
+        <button onclick="insertSc()">添加选课记录</button>
+    </div>
+    <div class="input-group">
+        <div class="section-title">修改操作</div>
+        <input type="text" id="updateSno" placeholder="学号">
+        <input type="text" id="updateCno" placeholder="课程号">
+        <input type="text" id="updateSemester" placeholder="学期">
+        <button onclick="updateScBy()">修改学期</button>
+    </div>
+
+
+    <div class="result" id="resultArea">
+        结果将显示在这里...
+    </div>
+</div>
+
+<script>
+
+    function showResult(data) {
+        const resultArea = document.getElementById('resultArea');
+        resultArea.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+    }
+
+    function updateScBy() {
+        const updateSno = document.getElementById('updateSno').value.trim();
+        const updateCno = document.getElementById('updateCno').value.trim();
+        const updateSemester = document.getElementById('updateSemester').value.trim();
+
+        fetch(`/sc/update1?sno=${updateSno}&cno=${updateCno}&semester=${updateSemester}`)
+            .then(res => res.text())
+            .then(
+            result=>{
+
+                alert(result);
+                showResult({ message: result });
+            })
+            .catch(err => console.log('错误：', err));
+    }
+    function insertSc() {
+        const sno = document.getElementById('upsno').value.trim();
+        const cno = document.getElementById('upcno').value.trim();
+        const grade = document.getElementById('upgrade').value.trim();
+        const semester = document.getElementById('upsemester').value.trim();
+        const teachingclass = document.getElementById('upteachingclass').value.trim();
+
+        fetch('/sc/update',{
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                sno:sno,
+                cno:cno,
+                grade:grade,
+                semester:semester,
+                teachingclass:teachingclass,
+            })
+        })
+        .then(response => response.json())
+        .then(result=>{
+            alert(result);
+            if (result.includes('成功')) {
+                showResult({});
+            }
+        })
+            .catch(err => showResult(err));
+    }
+    function queryAllSc() {
+        fetch('/sc/all')
+            .then(response => response.json())
+            .then(data => showResult(data))
+            .catch(error => showResult({ error: '查询所有课程失败: ' + error }));
+    }
+    function deleteScBySno() {
+        const sno = document.getElementById('deleteSno').value.trim();
+        const cno = document.getElementById('deleteCno').value.trim();
+
+        fetch(`/sc/delete?sno=${sno}&cno=${cno}`)
+        .then(response => response.json())
+        .then(result => {
+            alert(result);
+            if (result.includes('成功')) {
+                showResult({});
+            }
+        })
+            .catch(error => showResult(error));
+    }
+</script>
+</body>
+</html>

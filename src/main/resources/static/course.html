@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>课程界面</title>
+    <style>
+        .container {
+            width: 80%;
+            margin: 20px auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #eee;
+            min-height: 100px;
+            background-color: #f9f9f9;
+        }
+        .input-group {
+            margin: 15px 0;
+            padding: 10px;
+            border-bottom: 1px dashed #eee;
+        }
+        .input-group:last-child {
+            border-bottom: none;
+        }
+        button {
+            margin: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        input {
+            padding: 6px;
+            margin: 0 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+        .section-title {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>教务系统 - 课程专用查询</h1>
+
+    <!-- 基础查询：所有课程 -->
+    <div class="input-group">
+        <div class="section-title">基础查询</div>
+        <button onclick="queryAllCourse()">查询所有课程</button>
+    </div>
+
+    <!-- 按列查询：课程列 -->
+    <div class="input-group">
+        <div class="section-title">指定列查询</div>
+        <input type="text" id="courseColumn" placeholder="列名（如cno、cname）">
+        <button onclick="queryCourseColumn()">查询课程列</button>
+    </div>
+
+
+    <div class="input-group">
+        <div class="section-title">条件查询</div>
+        <input type="text" id="courseNo" placeholder="课程号（如81001）">
+        <button onclick="queryCourseByNo()">按课程号查课程</button>
+    </div>
+    <div class="input-group">
+        <div class="section-title">添加课程</div>
+        <input type="text" id="cno" placeholder="课程号如（81001）">
+        <input type="text" id="cname" placeholder="课程名（数据库系统）">
+        <input type="text" id="ccredit" placeholder="学分如（4）">
+        <input type="text" id="cpno" placeholder="先修课程">
+        <button onclick="addCourse()">添加课程</button>
+    </div>
+    <div class="input-group">
+        <div class="section-title">删除</div>
+        <input type="text" id="courseDelete" placeholder="课程号（如81001）">
+        <button onclick="deleteCourseByCno()">按课程号删除课程</button>
+    </div>
+
+    <div class="input-group">
+        <div class="section-title">修改</div>
+        <input type="text" id="updateCname" placeholder="课程名">
+        <input type="text" id="updateCno" placeholder="课程号">
+        <button onclick="updateByCno()">修改课程名</button>
+    </div>
+    <!-- 结果展示区域 -->
+    <div class="result" id="resultArea">
+        结果将显示在这里...
+    </div>
+</div>
+
+<script>
+    // 显示结果到页面
+    function showResult(data) {
+        const resultArea = document.getElementById('resultArea');
+        resultArea.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+    }
+
+
+    function queryAllCourse() {
+        fetch('/Course/all')
+            .then(response => response.json())
+            .then(data => showResult(data))
+            .catch(error => showResult({ error: '查询所有课程失败: ' + error }));
+    }
+
+    function updateByCno() {
+        const cname = document.getElementById('updateCname').value.trim();
+        const cno = document.getElementById('updateCno').value.trim();
+
+        if (!cno) {
+            alert('请输入课程号！');
+            return;
+        }
+        if (!cname) {
+            alert('请输入新课程名！');
+            return;
+        }
+
+        const encodedCname = encodeURIComponent(cname);
+        const encodedCno = encodeURIComponent(cno);
+
+
+        const url = `/Course/update?cname=${encodedCname}&cno=${encodedCno}`;
+
+        fetch(url, {
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+            }
+        })
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error(`请求失败，状态码：${response.status}`);
+                }
+
+                return response.text();
+            })
+            .then(result => {//接收controller的返回值
+                alert(result);
+                if (result.includes('成功')) {
+                    showResult({});
+                }
+            })
+            .catch(error => {
+                alert(`修改失败：${error.message}`);
+                showResult(error);
+            });
+    }
+    function addCourse() {
+        const cno=document.getElementById('cno').value.trim();
+        const cname=document.getElementById('cname').value.trim();
+        const ccredit=document.getElementById('ccredit').value.trim();
+        let cpno=document.getElementById('cpno').value.trim();
+        if (cpno === '') {
+            cpno = null;
+        }
+
+
+        fetch('/Course/add',{
+            method: 'POST',
+            headers:{
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                cno:cno,
+                cname:cname,
+                ccredit:ccredit,
+                cpno:cpno,
+            })
+        })
+            .then(response =>{
+                if(!response.ok){
+                    throw new Error('后端接口异常，状态码：' + response.status);
+                }
+                return response.text();
+            })
+            .then(data =>{
+                //showResult({ 操作结果: data }); // 展示添加结果
+                alert('添加成功！');
+            })
+            .catch(error => {
+                showResult({ 错误信息: '添加失败: ' + error });
+            });
+    }
+    function deleteCourseByCno() {
+        const input = document.getElementById('courseDelete');
+        const deleteCno = input.value.trim();
+
+        if (!deleteCno) {
+            alert('请输入要删除的课程号');
+            return;
+        }
+
+        fetch(`/Course/delete?cno=${encodeURIComponent(deleteCno)}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('删除失败，网络或服务器错误');
+                }
+                return response.text();
+            })
+            .then(() => {
+                alert('删除成功');
+                deleteCno.value = ''; // 清空输入框
+                showResult({});
+            })
+            .catch(error => {
+                alert(error.message);
+            });
+    }
+
+
+
+    function queryCourseColumn() {
+        const column = document.getElementById('courseColumn').value.trim();
+        if (!column) {
+            alert('请输入课程列名（如cno、cname）');
+            return;
+        }
+        fetch(`/Course/column?column=${encodeURIComponent(column)}`)
+            .then(response => response.json())
+            .then(data => showResult(data))
+            .catch(error => showResult({ error: '查询课程列失败: ' + error }));
+    }
+
+
+    function queryCourseByNo() {
+        const cno = document.getElementById('courseNo').value.trim();
+        if (!cno) {
+            alert('请输入课程号');
+            return;
+        }
+        fetch(`/Course/cno?cno=${encodeURIComponent(cno)}`)
+            .then(response => response.json())
+            .then(data => showResult(data))
+            .catch(error => showResult({ error: '按课程号查询失败: ' + error }));
+    }
+</script>
+</body>
+</html>

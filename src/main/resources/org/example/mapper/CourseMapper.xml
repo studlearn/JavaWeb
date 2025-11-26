@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+namespace:名称空间,必须与Mapper接口的名完全一样
+id:要与mapper中的方法名完全一致
+-->
+<mapper namespace="org.example.mapper.CourseMapper">
+   <select id="selectCourseALL" resultType="org.example.table.Course">
+       select * from Course;
+   </select>
+    <select id="selectCourseByColumn" resultType="String">
+        select ${column} from Course;
+    </select>
+    <select id="selectCourseByCno" resultType="org.example.table.Course">
+        select *from Course where Cno=#{cno};
+    </select>
+    <delete id="deleteByCno">
+        delete from course where cno=#{cno};
+    </delete>
+    <insert id="add">
+        insert into course(Cno,Cname,Ccredit,Cpno)
+        values(#{cno},#{cname},#{ccredit},#{cpno})
+    </insert>
+    <update id="updateCourseCname">
+        update course
+        set cname=#{cname}
+        where cno=#{cno}
+    </update>
+</mapper>

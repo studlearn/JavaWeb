@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>学生界面</title>
+    <style>
+        .container {
+            width: 80%;
+            margin: 20px auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #eee;
+            min-height: 100px;
+            background-color: #f9f9f9;
+        }
+        .input-group {
+            margin: 15px 0;
+            padding: 10px;
+            border-bottom: 1px dashed #eee;
+        }
+        .input-group:last-child {
+            border-bottom: none;
+        }
+        button {
+            margin: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        input {
+            padding: 6px;
+            margin: 0 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+        .section-title {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: bold;
+        }.input-group-small{
+                     margin: 15px 0;
+                     padding: 10px;
+                     border-bottom: 1px dashed #eee;
+                 }
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>教务系统 - 学生查询</h1>
+
+    <div class="input-group">
+        <div class="section-title">基础查询</div>
+        <button onclick="queryAllStudents()">查询所有学生</button>
+
+    </div>
+
+    <div class="input-group">
+        <div class="section-title">指定列查询</div>
+        <input type="text" id="studentColumn" placeholder="列名（如Sname、Sbirthdate）">
+        <button onclick="queryStudentColumn()">查询学生列</button>
+
+    </div>
+
+
+    <div class="input-group">
+        <div class="section-title">条件查询</div>
+        <input type="text" id="studentName" placeholder="学生姓名（如李勇）">
+        <button onclick="queryStudentByName()">按姓名查学生</button>
+
+    </div>
+
+    <div class="input-group-small">
+        <div class="section-title">模糊查询</div>
+        <input type="text" id="studentNameCon1" placeholder="条件1：列名" style="margin-left: 20px;">
+        <input type="text" id="studentNameCon2" placeholder="条件2：like'李'" style="margin-left: 20px;">
+        <button onclick="queryStudentByNameCon1()">查询结果</button>
+    </div>
+    <div class="input-group">
+        <div class="section-title">添加学生</div>
+        <input type="text" id="sno" placeholder="学号（如 S001）">
+        <input type="text" id="sname" placeholder="姓名（如 李勇）">
+        <input type="text" id="ssex" placeholder="性别（如 男/女）">
+        <input type="text" id="sbirthdate" placeholder="出生日期（如 2000-01-01）">
+        <input type="text" id="smajor" placeholder="专业（如 计算机）">
+        <button onclick="addStudent()">添加学生</button>
+    </div>
+    <div class="input-group">
+        <div class="section-title">删除学生</div>
+        <input type="text" id="deleteSno" placeholder="学号（如001）">
+        <button onclick="deleteStudentById()">删除</button>
+    </div>
+    <div class="input-group">
+        <div class="section-title">更新内容</div>
+        <input type="text" id="updateSname" placeholder="姓名">
+        <input type="text" id="updateSno" placeholder="学号">
+        <button onclick="updateBySno()">修改</button>
+    </div>
+    <div class="result" id="resultArea">
+        结果将显示在这里...
+    </div>
+</div>
+
+<script>
+
+    function showResult(data) {
+        const resultArea = document.getElementById('resultArea');
+        resultArea.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+    }
+    function queryAllStudents() {
+        fetch('/students/all')
+            .then(response => response.json())
+            .then(data => showResult(data))
+            .catch(error => showResult({ error: '查询所有学生失败: ' + error }));
+    }
+
+    function updateBySno() {
+        const sname = document.getElementById('updateSname').value.trim();
+        const sno= document.getElementById('updateSno').value.trim();
+        fetch(`/students/update?sname=${sname}&sno=${sno}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+                return response.text();
+            }
+        )
+        .then(()=>{
+            alert("修改成功！");
+            showResult({});
+        })
+        .catch(error => showResult(error));
+    }
+    function deleteStudentById() {
+        const deleteSno=document.getElementById('deleteSno').value.trim();
+        if (!sno) {
+            alert('请输入要删除的学生ID');
+            return;
+        }
+        fetch(`/students/delete?sno=${deleteSno}`)
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error('删除失败，网络或服务器错误');
+                }
+                return response;
+            })
+            .then(() => {
+
+                alert('删除成功！');
+                deleteSno.value = '';
+                showResult({});
+
+            })
+            .catch(error => {
+
+                alert(error.message);
+            });
+
+    }
+
+
+    /*
+    1.const name = document.getElementById('studentName').value.trim();
+    作用：获取用户在输入框中输入的学生姓名，并去除姓名前后的空格
+        * document浏览器提供的内置对象，代表当前网页的文档结构
+        * getElementById('studentName')通过document对象的方法
+        找到网页中输入框的id="studentName"的元素，找到输入框
+        * .value获取输入框中输入的内容(字符串类型)
+        * .trim()字符串内置方法，去除字符串前后的空格
+        * alert()弹出提示框
+    2.fetch(/students/name?name=${encodeURIComponent(name)})
+        作用：向后端服务器发送网络请求，查询对应姓名的学生信息
+        * fetch():浏览器提供的内置函数，用于发送http请求(查询数据)
+        * 模板字符串 `/students/name?name=${...}`
+            /students/name是后端提供的接口地址
+            ?name=${}是URL的参数部分
+        * encodeURIComponent(name)：JavaScript内置函数识别特殊字符
+    3.   .then(response => response.json())
+        作用服务器返回的相应，将响应内容解析为json
+        * .then()请求成功后要执行的
+        * response:服务器返回的响应对象
+        response.json()响应体
+    4. .then(data => showResult(data))把解析后的json传递给showresult
+    5. .catch请求失败后要执行的代码
+  */
+    function addStudent() {
+        const sno=document.getElementById('sno').value.trim();
+        const sname=document.getElementById('sname').value.trim();
+        const ssex=document.getElementById('ssex').value.trim();
+        const sbirthdate=document.getElementById('sbirthdate').value.trim();
+        const smajor=document.getElementById('smajor').value.trim();
+
+        if (!sno) {
+            alert('学号不能为空！');
+            return;
+        }
+        if (sno.length === 0) {
+            alert('请输入有效的学号');
+            return;
+        }
+        if(!sno||!sname||!ssex||!sbirthdate||!smajor){
+            alert('填写所有字段');
+            return;
+        }
+        fetch('/students/add',{
+            method: 'POST',
+            headers:{
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                sno:sno,
+                sname:sname,
+                ssex: ssex,
+                sbirthdate:sbirthdate,
+                smajor:smajor,
+            })
+        })
+            .then(response =>{
+                if(!response.ok){
+                    throw new Error('后端接口异常，状态码：' + response.status);
+                }
+                return response.text();
+            })
+            .then(data =>{
+                alert("添加成功！");
+                showResult({});
+            })
+            .catch(error => {
+                showResult({ 错误信息: '添加失败: ' + error });
+            });
+    }
+    function queryStudentColumn() {
+        const column = document.getElementById('studentColumn').value.trim();
+        if (!column) {
+            alert('请输入学生列名（如Sname、Sbirthdate）');
+            return;
+        }
+        fetch(`/students/column?columnName=${encodeURIComponent(column)}`)
+            .then(response => response.json())
+            .then(data => showResult(data))
+            .catch(error => showResult({ error: '查询学生列失败: ' + error }));
+    }
+    function queryStudentByNameCon1() {
+
+        const columnName = document.getElementById('studentNameCon1').value.trim();
+        const keyword = document.getElementById('studentNameCon2').value.trim()+'%';
+
+
+        if (!columnName || !keyword) {
+            alert('请输入列名（如 Sname）和关键词（如 勇）');
+            return;
+        }
+
+        // 3. 传递正确的参数名：columnName 和 keyword
+        fetch(`/students/like?columnName=${encodeURIComponent(columnName)}&keyword=${encodeURIComponent(keyword)}`)
+            .then(res => {
+                // 新增：处理后端返回的错误（如 400、500）
+                if (!res.ok) {
+                    throw new Error(`请求失败：${res.status}`);
+                }
+                return res.json();
+            })
+            .then(data => showResult(data))
+            .catch(error => showResult({ error: '模糊查询失败: ' + error }));
+    }
+
+    function queryStudentByName() {
+        const name = document.getElementById('studentName').value.trim();
+        if (!name) {
+            alert('请输入学生姓名');
+            return;
+        }
+        fetch(`/students/name?name=${encodeURIComponent(name)}`)
+            .then(response => response.json())
+            .then(data => showResult(data))
+            .catch(error => showResult({ error: '按姓名查询学生失败: ' + error }));
+    }
+
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+namespace:名称空间,必须与Mapper接口的名完全一样
+id:要与mapper中的方法名完全一致
+-->
+<mapper namespace="org.example.mapper.StudentMapper">
+
+
+    <select id="selectStudentALL" resultType="org.example.table.Student">
+        select * from student;
+    </select>
+    <select id="selectStudentByName" resultType="org.example.table.Student">
+        select * from student where Sname=#{name};
+    </select>
+    <select id="selectStudentColumnByName" resultType="String">
+        select ${name} from student;
+    </select>
+    <select id="selectByCondition" resultType="org.example.table.Student">
+        select *
+        from student
+        where
+            ${columnName} like#{likeCondition};
+    </select>
+    <insert id="add">
+        insert into student(Sno, Sname, Ssex, Sbirthdate, Smajor)
+        values(#{sno}, #{sname}, #{ssex}, #{sbirthdate}, #{smajor})
+    </insert>
+
+    <delete id="deleteById">
+        delete from student where #{sno}=#{sno};
+    </delete>
+    <update id="updateStudentSno">
+        update student
+        set sname=#{sname}
+        where sno=#{sno};
+    </update>
+</mapper>

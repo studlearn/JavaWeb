@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>跳转至教务系统</title>
+    <style>
+        .container {
+            text-align: center;
+            margin-top: 100px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <button onclick="jumpToStudent()">点击跳转到学生界面</button>
+</div>
+<div class="container" >
+    <button onclick="jumpToCourse()">点击跳转到选课界面</button>
+</div>
+<div class="container" >
+    <button onclick="jumpToSC()">查看学生选课情况</button>
+</div>
+<script>
+    function jumpToStudent() {
+
+        window.location.href = '/student.html';
+    }
+    function jumpToCourse() {
+        window.location.href = '/course.html';
+    }
+    function jumpToSC() {
+        window.location.href = '/sc.html';
+    }
+</script>
+</body>
+</html>
